@@ -7,6 +7,10 @@ var TaiLoc = (function (Lunar) {
   var EL = ['Mộc','Hỏa','Thổ','Kim','Thủy'];
   var LH = [1,0,11,10,9,8,7,6,5,4,3,2];
   var NA = 'Hải Trung Kim,Lư Trung Hỏa,Đại Lâm Mộc,Lộ Bàng Thổ,Kiếm Phong Kim,Sơn Đầu Hỏa,Giản Hạ Thủy,Thành Đầu Thổ,Bạch Lạp Kim,Dương Liễu Mộc,Tuyền Trung Thủy,Ốc Thượng Thổ,Tích Lịch Hỏa,Tùng Bách Mộc,Trường Lưu Thủy,Sa Trung Kim,Sơn Hạ Hỏa,Bình Địa Mộc,Bích Thượng Thổ,Kim Bạch Kim,Phúc Đăng Hỏa,Thiên Hà Thủy,Đại Trạch Thổ,Thoa Xuyến Kim,Tang Đố Mộc,Đại Khê Thủy,Sa Trung Thổ,Thiên Thượng Hỏa,Thạch Lựu Mộc,Đại Hải Thủy'.split(',');
+  /* Chỉ tính điểm cho các sao đã đối chiếu được với lịch vạn niên; sao khác chỉ hiển thị, không cộng trừ */
+  var SAO_OK = { 'Cang': -1, 'Phòng': 1, 'Khuê': -1, 'Vị': 1, 'Tất': 1 };
+  /* Trực: riêng cho tài lộc, Thu (thu tiền, đòi nợ) tính là tốt */
+  var TRUC_W = { 'Trừ': 1, 'Mãn': 1, 'Định': 1, 'Thành': 1, 'Thu': 1, 'Khai': 1, 'Phá': -1, 'Nguy': -1, 'Bế': -1 };
   function mod(a, n) { return ((a % n) + n) % n; }
   function cc(a) { return CAN[a[0]] + ' ' + CHI[a[1]]; }
   function napName(s, b) { for (var i = 0; i < 60; i++) if (i % 10 === s && i % 12 === b) return NA[i >> 1]; }
@@ -43,7 +47,7 @@ var TaiLoc = (function (Lunar) {
       else if (ub % 4 === n.chi % 4 && ub !== n.chi) { r += 1.5; why.push('Tam hợp với chi ' + p[1] + ' (+)'); }
       else if ((ub + 6) % 12 === n.chi) { r -= 2.5; why.push('Xung với chi ' + p[1] + ' (−)'); }
     });
-    r += n.trucR * 0.7 + (n.hoangDao ? 0.7 : -0.7) + n.saoR * 0.5 - 0.5 * n.ky.length;
+    r += (TRUC_W[n.truc] || 0) * 0.7 + (n.hoangDao ? 0.7 : -0.7) + (SAO_OK[n.sao] || 0) * 0.5;
     why.push((n.hoangDao ? 'Hoàng đạo ' : 'Hắc đạo ') + n.than + ', trực ' + n.truc + ', sao ' + n.sao + (n.ky.length ? ', phạm ' + n.ky.join(', ') : ''));
     var v = Math.max(0, Math.min(100, Math.round(50 + r * 9)));
     var gt = n.gio.filter(function (g) { return rel(HZ[CHI.indexOf(g.split(' ')[0])], E) === 2; }).map(hh);

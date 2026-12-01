@@ -54,8 +54,8 @@ input{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;pad
 label{font-size:12px;color:var(--mut);font-weight:600;display:block;margin-bottom:6px}
 .btn{min-height:46px;border-radius:14px;border:1px solid var(--pri);background:var(--pri);color:var(--on);font-weight:600;font-size:14px;width:100%;text-align:center}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.tl{display:grid;grid-template-columns:56px minmax(0,1fr) 30px;gap:10px;align-items:center;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
-.tl.td{border-color:var(--pri)}.tl .dn b{font-size:18px}.tl .dn small{display:block;font-size:11px;color:var(--mut)}.tl.cn .dn small{color:var(--sun)}
+.tl{display:grid;grid-template-columns:72px minmax(0,1fr) 30px;gap:10px;align-items:center;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.tl.td{border-color:var(--pri)}.tl .dn b{font-size:18px}.tl .dn small{display:block;font-size:11px;color:var(--mut);white-space:nowrap}.tl.cn .dn small{color:var(--sun)}
 .tk{height:14px;background:var(--soft);border-radius:7px;overflow:hidden}.tk i{display:block;height:100%;border-radius:7px}
 .tl>span{font-size:13px;font-weight:600;color:var(--mut);text-align:right}
 .tp{display:flex;gap:6px;overflow-x:auto;padding:0 4px}.tp .pill{flex:none;border-color:#2E9E4F}
@@ -69,6 +69,7 @@ label{font-size:12px;color:var(--mut);font-weight:600;display:block;margin-botto
 <script src="tailoc.js"></script>
 <script>
 (function(){
+var WS=['CN','T2','T3','T4','T5','T6','T7'];
 var WDL=['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
 var VIEC=[['cưới hỏi','Cưới hỏi'],['khai trương','Khai trương'],['động thổ','Động thổ'],['xây dựng','Xây dựng'],['xuất hành','Xuất hành'],['ký kết','Ký kết']];
 var IC={l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',s:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',cv:'<path d="M7 7h12l-3-3M17 17H5l3 3"/>',ck:'<path d="M5 12l5 5 9-10"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',tl:'<circle cx="12" cy="12" r="8.5"/><rect x="9.2" y="9.2" width="5.6" height="5.6" rx=".6"/>'};
@@ -108,7 +109,7 @@ var top=R.slice().sort(function(a,b){return b.r.v-a.r.v}).slice(0,5).sort(functi
 h+='<div class="bar"><b>Tháng '+m+', '+y+'</b><div class="arrows"><button class="ib" data-a="tp" aria-label="Tháng trước">'+svg('l',18)+'</button><button class="ib" data-a="tn" aria-label="Tháng sau">'+svg('r',18)+'</button></div></div>'+
 '<div class="chips" style="padding:0 4px">'+chip(g+' ngày tốt','tg')+chip(b+' ngày xấu','tr')+chip('Trung bình '+Math.round(sum/dim))+'<button class="pill" data-a="editbirth" style="min-height:30px;padding:0 10px">Sửa ngày sinh</button></div>'+
 '<div class="tp">'+top.map(function(x){return '<button class="pill" data-a="open" data-y="'+y+'" data-m="'+m+'" data-d="'+x.d+'">⭐ '+x.d+'/'+m+' · '+x.r.v+'</button>'}).join('')+'</div>'+
-R.map(function(x){var w=dow(y,m,x.d),c=TLC[x.r.lv];return '<button class="tl'+(w===0?' cn':'')+(isT(y,m,x.d)?' td':'')+'" data-a="open" data-y="'+y+'" data-m="'+m+'" data-d="'+x.d+'" aria-label="'+lbl(y,m,x.d)+', tài lộc '+x.r.v+' điểm"><div class="dn"><b>'+x.d+'</b><small>'+WDL[w].replace('Thứ ','T').replace('Chủ Nhật','CN')+' · '+(x.n.ld===1?'1/'+x.n.lm:x.n.ld+' âm')+'</small></div><div class="tk"><i style="width:'+Math.max(x.r.v,4)+'%;background:'+c[0]+'"></i></div><span>'+x.r.v+'</span></button>'}).join('')+
+R.map(function(x){var w=dow(y,m,x.d),c=TLC[x.r.lv];return '<button class="tl'+(w===0?' cn':'')+(isT(y,m,x.d)?' td':'')+'" data-a="open" data-y="'+y+'" data-m="'+m+'" data-d="'+x.d+'" aria-label="'+lbl(y,m,x.d)+', tài lộc '+x.r.v+' điểm"><div class="dn"><b>'+x.d+'</b><small>'+WS[w]+' · '+(x.n.ld===1?'1/'+x.n.lm:x.n.ld+' âm')+'</small></div><div class="tk"><i style="width:'+Math.max(x.r.v,4)+'%;background:'+c[0]+'"></i></div><span>'+x.r.v+'</span></button>'}).join('')+
 '<div class="note">Điểm tài lộc là công thức tự đặt (nhật chủ, hành tài, hợp/xung, Trực, sao, Hoàng đạo, ngày kỵ), chỉ để tham khảo, không có cơ sở khoa học để dự đoán tài chính.</div>'}
 return '<div class="page"><div class="scroll">'+h+'</div></div>'}
 function dayV(){var s=S.sel,n=info(s.y,s.m,s.d),ky=n.ky.length,td=isT(s.y,s.m,s.d),gio=td?'<br>Giờ hiện tại: '+Lunar.gioHienTai(n.jd,now.getHours()):'';
@@ -130,7 +131,7 @@ for(var d=1;d<=dim;d++){var n=info(y,m,d);if(n.hoangDao&&n.nen.indexOf(S.fk)>=0&
 var h='<div class="top"><div><h1>Xem ngày</h1><div class="sub">Chọn việc cần làm để tìm ngày hợp trong tháng</div></div></div><div class="chips" style="padding:0 4px">'+VIEC.map(function(v){return '<button class="pill'+(S.fk===v[0]?' on':'')+'" data-a="fk" data-v="'+v[0]+'">'+v[1]+'</button>'}).join('')+'</div>'+
 '<div class="bar"><b>Tháng '+m+', '+y+'</b><div class="arrows"><button class="ib" data-a="fp" aria-label="Tháng trước">'+svg('l',18)+'</button><button class="ib" data-a="fn" aria-label="Tháng sau">'+svg('r',18)+'</button></div></div>'+
 '<div class="note" style="font-weight:700">'+l.length+' ngày phù hợp với việc '+S.fk+'</div>';
-h+=l.length?l.map(function(x){var n=x.n,b=n.diem>=4?'Rất tốt':n.diem>=2?'Tốt':'Tạm được';return '<button class="it" data-a="open" data-y="'+y+'" data-m="'+m+'" data-d="'+x.d+'"><div class="d">'+x.d+'<span>'+WDL[dow(y,m,x.d)].replace('Thứ ','T').replace('Chủ Nhật','CN')+'</span></div><div class="x"><b>'+x.d+'/'+m+' · '+n.ld+'/'+n.lm+' âm</b><div>'+n.canChiNgay+' · '+n.than+' · Trực '+n.truc+' · Sao '+n.sao+'</div></div>'+chip(b,n.diem>=2?'g':'')+'</button>'}).join(''):'<div class="empty">Tháng này không có ngày hợp với việc đã chọn.</div>';
+h+=l.length?l.map(function(x){var n=x.n,b=n.diem>=4?'Rất tốt':n.diem>=2?'Tốt':'Tạm được';return '<button class="it" data-a="open" data-y="'+y+'" data-m="'+m+'" data-d="'+x.d+'"><div class="d">'+x.d+'<span>'+WS[dow(y,m,x.d)]+'</span></div><div class="x"><b>'+x.d+'/'+m+' · '+n.ld+'/'+n.lm+' âm</b><div>'+n.canChiNgay+' · '+n.than+' · Trực '+n.truc+' · Sao '+n.sao+'</div></div>'+chip(b,n.diem>=2?'g':'')+'</button>'}).join(''):'<div class="empty">Tháng này không có ngày hợp với việc đã chọn.</div>';
 return '<div class="page"><div class="scroll">'+h+'<div class="note">Chỉ lấy ngày hoàng đạo, trực hợp với việc đã chọn và không phạm ngày kỵ. Kết quả mang tính tham khảo.</div></div></div>'}
 function convV(){var tdv=T.y+'-'+p2(T.m)+'-'+p2(T.d),il=info(T.y,T.m,T.d);
 var inp=S.cv==='s2l'?'<div><label for="sd">Chọn ngày dương lịch</label><input id="sd" type="date" value="'+tdv+'"></div>':'<div class="row3"><div><label for="ld">Ngày âm</label><input id="ld" type="number" inputmode="numeric" min="1" max="30" value="'+il.ld+'"></div><div><label for="lm">Tháng âm</label><input id="lm" type="number" inputmode="numeric" min="1" max="12" value="'+il.lm+'"></div><div><label for="ly">Năm âm</label><input id="ly" type="number" inputmode="numeric" value="'+il.ly+'"></div></div>';
