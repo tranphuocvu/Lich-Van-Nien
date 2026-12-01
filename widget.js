@@ -169,7 +169,70 @@ var Lunar = (function () {
   return api;
 })();
 
-/* ===== Widget Lịch Vạn Niên (bản 2) ===== */
+/* Tài lộc cá nhân theo ngày, dựng trên Lunar (lunar.js).
+   Điểm là công thức tự đặt, chỉ để tham khảo theo văn hóa dân gian, không có cơ sở khoa học. */
+var TaiLoc = (function (Lunar) {
+  var CAN = ['Giáp','Ất','Bính','Đinh','Mậu','Kỷ','Canh','Tân','Nhâm','Quý'];
+  var CHI = ['Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi','Thân','Dậu','Tuất','Hợi'];
+  var HC = [0,0,1,1,2,2,3,3,4,4], HZ = [4,2,0,0,2,1,1,2,3,3,2,4];
+  var EL = ['Mộc','Hỏa','Thổ','Kim','Thủy'];
+  var LH = [1,0,11,10,9,8,7,6,5,4,3,2];
+  var NA = 'Hải Trung Kim,Lư Trung Hỏa,Đại Lâm Mộc,Lộ Bàng Thổ,Kiếm Phong Kim,Sơn Đầu Hỏa,Giản Hạ Thủy,Thành Đầu Thổ,Bạch Lạp Kim,Dương Liễu Mộc,Tuyền Trung Thủy,Ốc Thượng Thổ,Tích Lịch Hỏa,Tùng Bách Mộc,Trường Lưu Thủy,Sa Trung Kim,Sơn Hạ Hỏa,Bình Địa Mộc,Bích Thượng Thổ,Kim Bạch Kim,Phúc Đăng Hỏa,Thiên Hà Thủy,Đại Trạch Thổ,Thoa Xuyến Kim,Tang Đố Mộc,Đại Khê Thủy,Sa Trung Thổ,Thiên Thượng Hỏa,Thạch Lựu Mộc,Đại Hải Thủy'.split(',');
+  function mod(a, n) { return ((a % n) + n) % n; }
+  function cc(a) { return CAN[a[0]] + ' ' + CHI[a[1]]; }
+  function napName(s, b) { for (var i = 0; i < 60; i++) if (i % 10 === s && i % 12 === b) return NA[i >> 1]; }
+  /* Tứ trụ theo tiết khí (kinhDo của Lunar.info: 315 = Lập xuân). hour = 0..23 hoặc null */
+  function pillars(y, m, d, hour) {
+    var n = Lunar.info(d, m, y), yy = (m <= 2 && n.kinhDo < 315) ? y - 1 : y;
+    var ys = mod(yy + 6, 10), yb = mod(yy + 8, 12);
+    var mb = (Math.floor(mod(n.kinhDo - 315, 360) / 30) + 2) % 12, k = mod(mb - 2, 12);
+    var P = { y: [ys, yb], m: [(mod(ys, 5) * 2 + 2 + k) % 10, mb], d: [n.can, n.chi], h: null };
+    if (hour != null && !isNaN(hour)) {
+      var hb = Math.floor(((hour + 1) % 24) / 2), dc = hour >= 23 ? (n.can + 1) % 10 : n.can;
+      P.h = [(mod(dc, 5) * 2 + hb) % 10, hb];
+    }
+    P.nap = napName(ys, yb); P.nhatChu = CAN[n.can] + ' ' + EL[HC[n.can]]; P.tai = EL[(HC[n.can] + 2) % 5];
+    return P;
+  }
+  function rel(x, E) { return x === (E + 2) % 5 ? 2 : x === (E + 4) % 5 ? 1 : x === E ? 0.8 : x === (E + 3) % 5 ? -1.5 : 0; }
+  function level(v) { return v >= 62 ? 1 : v <= 42 ? -1 : 0; }
+  function hh(s) { return s.replace(/(\d+)-(\d+)$/, '$1h-$2h'); }
+  /* n: kết quả Lunar.info(d,m,y) nếu đã có (để khỏi tính lại) */
+  function score(P, y, m, d, n) {
+    n = n || Lunar.info(d, m, y);
+    var E = HC[P.d[0]], r = 0, why = [];
+    [['Can ' + CAN[n.can], HC[n.can]], ['Chi ' + CHI[n.chi], HZ[n.chi]]].forEach(function (p) {
+      var v = rel(p[1], E); r += v;
+      if (v === 2) why.push(p[0] + ' mang hành ' + EL[p[1]] + ': đúng hành tài của bạn (+)');
+      else if (v === 1) why.push(p[0] + ' hành ' + EL[p[1]] + ' sinh trợ bạn (+)');
+      else if (v > 0) why.push(p[0] + ' cùng hành với bạn (+ nhẹ)');
+      else if (v < 0) why.push(p[0] + ' hành ' + EL[p[1]] + ' khắc nhật chủ (−)');
+    });
+    [[P.d[1], 'ngày sinh'], [P.y[1], 'năm sinh']].forEach(function (p) {
+      var ub = p[0];
+      if (LH[ub] === n.chi) { r += 2; why.push('Lục hợp với chi ' + p[1] + ' (+)'); }
+      else if (ub % 4 === n.chi % 4 && ub !== n.chi) { r += 1.5; why.push('Tam hợp với chi ' + p[1] + ' (+)'); }
+      else if ((ub + 6) % 12 === n.chi) { r -= 2.5; why.push('Xung với chi ' + p[1] + ' (−)'); }
+    });
+    r += n.trucR * 0.7 + (n.hoangDao ? 0.7 : -0.7) + n.saoR * 0.5 - 0.5 * n.ky.length;
+    why.push((n.hoangDao ? 'Hoàng đạo ' : 'Hắc đạo ') + n.than + ', trực ' + n.truc + ', sao ' + n.sao + (n.ky.length ? ', phạm ' + n.ky.join(', ') : ''));
+    var v = Math.max(0, Math.min(100, Math.round(50 + r * 9)));
+    var gt = n.gio.filter(function (g) { return rel(HZ[CHI.indexOf(g.split(' ')[0])], E) === 2; }).map(hh);
+    return { v: v, lv: level(v), why: why, gt: gt, tai: n.taiThan, hy: n.hyThan, hanhTai: EL[(E + 2) % 5] };
+  }
+  /* "1980-08-20 02:00", "20/08/1980 2h", "20/08/1980" -> {y,m,d,h} */
+  function parse(s) {
+    s = String(s || '').trim(); var a = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/), b = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/), o;
+    if (a) o = { y: +a[1], m: +a[2], d: +a[3] }; else if (b) o = { y: +b[3], m: +b[2], d: +b[1] }; else return null;
+    if (!(o.y > 1900 && o.y < 2100 && o.m >= 1 && o.m <= 12 && o.d >= 1 && o.d <= 31)) return null;
+    var rest = s.replace(a ? a[0] : b[0], ''), h = rest.match(/(\d{1,2})\s*(?:h|:|giờ)/i) || rest.match(/(\d{1,2})/);
+    o.h = h ? +h[1] : null; if (o.h != null && o.h > 23) o.h = null; return o;
+  }
+  var api = { pillars: pillars, score: score, level: level, parse: parse, cc: cc, CAN: CAN, CHI: CHI };
+  return api;
+})(Lunar);
+
+/* ===== Widget Lịch Vạn Niên (bản 3: có Tài lộc) ===== */
 var APP_URL = 'https://lich-van-nien-pied.vercel.app';
 var now = new Date(), D = now.getDate(), M = now.getMonth() + 1, Y = now.getFullYear();
 var n = Lunar.info(D, M, Y);
@@ -193,10 +256,15 @@ var hdTxt = (n.hoangDao ? 'Hoàng đạo: ' : 'Hắc đạo: ') + n.than;
 var hdCol = n.hoangDao ? GOOD : BAD;
 var kyTxt = n.ky.length ? 'Phạm kỵ: ' + n.ky.join(', ') : 'Không phạm ngày kỵ';
 var kyCol = n.ky.length ? BAD : MUT;
+/* Tài lộc: đặt Parameter của widget = ngày giờ sinh, ví dụ 1980-08-20 02:00 hoặc 20/08/1980 2h */
+var BIRTH = (args.widgetParameter ? TaiLoc.parse(args.widgetParameter) : null);
+var tl = BIRTH ? TaiLoc.score(TaiLoc.pillars(BIRTH.y, BIRTH.m, BIRTH.d, BIRTH.h), Y, M, D, n) : null;
+var tlCol = tl ? (tl.lv > 0 ? C('#1E8E3E', '#6FCF74') : tl.lv < 0 ? C('#C62828', '#FF8A80') : MUT) : MUT;
+function tlBar(v) { var k = Math.round(v / 10); return new Array(k + 1).join('█') + new Array(11 - k).join('░'); }
 var w = new ListWidget();
 w.backgroundColor = C('#EAF3EE', '#13201B');
 w.setPadding(12, 14, 12, 14);
-if (APP_URL) w.url = APP_URL;
+if (APP_URL) w.url = APP_URL + (tl ? '/#tl' : '');
 
 function left(st) {
   T(st, WDL[now.getDay()].toUpperCase(), 11, true, PRI);
@@ -211,13 +279,23 @@ function left(st) {
   st.addSpacer(2);
   T(st, saoTxt, 11, true, saoCol);
   T(st, trucTxt, 11, true, trucCol);
+  if (tl) T(st, 'Tài lộc ' + tl.v + ' ' + tlBar(tl.v), 10, true, tlCol);
 }
 function section(st, title, txt, col, lines) {
   T(st, title, 10, true, MUT);
   T(st, txt, 11, false, col || INK, lines || 1);
   st.addSpacer(3);
 }
-if (fam === 'small') {
+if (fam.indexOf('accessory') === 0) {
+  var al = 'Âm ' + n.ld + '/' + n.lm + ' · ' + n.canChiNgay;
+  if (fam === 'accessoryInline') { w.addText(tl ? 'Tài lộc ' + tl.v + ' · ' + al : al); }
+  else if (fam === 'accessoryCircular') { var cx = w.addText(tl ? String(tl.v) : String(n.ld)); cx.font = Font.boldSystemFont(24); cx.centerAlignText(); }
+  else {
+    var l1 = w.addText(al); l1.font = Font.boldSystemFont(12);
+    var l2 = w.addText(tl ? 'Tài lộc ' + tl.v + ' ' + tlBar(tl.v) : trucTxt + ' · ' + saoTxt); l2.font = Font.systemFont(11);
+    var l3 = w.addText(tl ? 'Giờ cầu tài: ' + (tl.gt.length ? tl.gt.join(' · ') : 'không có') : hdTxt); l3.font = Font.systemFont(10); l3.minimumScaleFactor = 0.6; l3.lineLimit = 1;
+  }
+} else if (fam === 'small') {
   var s = w.addStack(); s.layoutVertically(); left(s);
 } else if (fam === 'large' || fam === 'extraLarge') {
   var top = w.addStack(); top.topAlignContent();
@@ -235,6 +313,7 @@ if (fam === 'small') {
   section(g, 'Giờ hắc đạo', hh(n.gioHac).join('  ·  '), BAD, 2);
   section(g, 'Hướng xuất hành', 'Hỷ thần: ' + n.hyThan + '  ·  Tài thần: ' + n.taiThan);
   section(g, 'Nạp âm', n.napAm.charAt(0).toUpperCase() + n.napAm.slice(1) + '  ·  Xung ' + n.xung);
+  if (tl) section(g, 'Tài lộc của bạn: ' + tl.v + ' điểm  ' + tlBar(tl.v), 'Tài thần: ' + tl.tai + '  ·  Giờ cầu tài: ' + (tl.gt.length ? tl.gt.join('  ·  ') : 'không có'), tlCol, 2);
   section(g, 'Nên làm', n.nen, INK, 2);
   section(g, 'Nên tránh', n.tranh, MUT, 2);
 } else {
@@ -252,7 +331,8 @@ if (fam === 'small') {
   T(b, 'Hỷ thần: ' + n.hyThan + '  ·  Tài thần: ' + n.taiThan, 10.5, false, INK);
   T(b, kyTxt, 10.5, true, kyCol);
   b.addSpacer(3);
-  T(b, 'Nên: ' + n.nen, 10.5, false, MUT, 2);
+  if (tl) T(b, 'Giờ cầu tài: ' + (tl.gt.length ? tl.gt.join(' · ') : 'không có'), 10.5, true, tlCol, 2);
+  else T(b, 'Nên: ' + n.nen, 10.5, false, MUT, 2);
 }
 w.refreshAfterDate = new Date(Y, M - 1, D + 1, 0, 5, 0);
 if (config.runsInWidget) { Script.setWidget(w); }

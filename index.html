@@ -33,7 +33,7 @@ h1{margin:0;font:700 26px ui-serif,Georgia,"Times New Roman",serif;color:var(--p
 .c.sun{color:var(--sun)}.c.out{color:var(--fade);border-color:transparent}.c.out i{color:var(--fade)}
 .c.td{background:var(--pri);color:var(--on);border-color:var(--pri)}.c.td i,.c.td i.f{color:var(--on)}.c.td u.h{background:var(--on)}
 .leg{display:flex;gap:16px;justify-content:center;font-size:11.5px;color:var(--mut)}.leg span{display:flex;align-items:center;gap:5px}.leg em{display:inline-block;width:8px;height:8px;border-radius:4px}
-.nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .nav button{height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:var(--mut);text-align:center}.nav button.on{color:var(--pri)}
 .hd{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 10px) 12px 6px}.hd .t{flex:1;font:600 15px ui-serif,Georgia,serif;text-align:center}
 .hero{background:var(--pri);color:var(--on);border-radius:20px;padding:16px 18px;display:flex;gap:18px;align-items:center}
@@ -54,17 +54,24 @@ input{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;pad
 label{font-size:12px;color:var(--mut);font-weight:600;display:block;margin-bottom:6px}
 .btn{min-height:46px;border-radius:14px;border:1px solid var(--pri);background:var(--pri);color:var(--on);font-weight:600;font-size:14px;width:100%;text-align:center}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tl{display:grid;grid-template-columns:56px minmax(0,1fr) 30px;gap:10px;align-items:center;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.tl.td{border-color:var(--pri)}.tl .dn b{font-size:18px}.tl .dn small{display:block;font-size:11px;color:var(--mut)}.tl.cn .dn small{color:var(--sun)}
+.tk{height:14px;background:var(--soft);border-radius:7px;overflow:hidden}.tk i{display:block;height:100%;border-radius:7px}
+.tl>span{font-size:13px;font-weight:600;color:var(--mut);text-align:right}
+.tp{display:flex;gap:6px;overflow-x:auto;padding:0 4px}.tp .pill{flex:none;border-color:#2E9E4F}
+.chip.tg{background:#DDF1E2;color:#1B6B33}.chip.tr{background:#FBE0DC;color:#9B2A20}
 .empty{text-align:center;color:var(--mut);padding:24px 0;font-size:13.5px}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script src="lunar.js"></script>
+<script src="tailoc.js"></script>
 <script>
 (function(){
 var WDL=['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
 var VIEC=[['cưới hỏi','Cưới hỏi'],['khai trương','Khai trương'],['động thổ','Động thổ'],['xây dựng','Xây dựng'],['xuất hành','Xuất hành'],['ký kết','Ký kết']];
-var IC={l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',s:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',cv:'<path d="M7 7h12l-3-3M17 17H5l3 3"/>',ck:'<path d="M5 12l5 5 9-10"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
+var IC={l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',s:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',cv:'<path d="M7 7h12l-3-3M17 17H5l3 3"/>',ck:'<path d="M5 12l5 5 9-10"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',tl:'<circle cx="12" cy="12" r="8.5"/><rect x="9.2" y="9.2" width="5.6" height="5.6" rx=".6"/>'};
 function svg(n,s,c){return '<svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="'+(c||'currentColor')+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>'}
 function p2(n){return n<10?'0'+n:''+n}
 var $=function(s){return document.querySelector(s)};
@@ -72,7 +79,12 @@ var C={};function info(y,m,d){var k=y*10000+m*100+d;return C[k]||(C[k]=Lunar.inf
 function dow(y,m,d){return new Date(y,m-1,d).getDay()}
 function lbl(y,m,d){return WDL[dow(y,m,d)]+', '+d+'/'+m+'/'+y}
 var now=new Date(),T={y:now.getFullYear(),m:now.getMonth()+1,d:now.getDate()};
-var S={tab:'cal',view:'main',y:T.y,m:T.m,sel:null,fk:'cưới hỏi',fy:T.y,fm:T.m,cv:'s2l',res:''};
+var S={tab:'cal',view:'main',y:T.y,m:T.m,sel:null,fk:'cưới hỏi',fy:T.y,fm:T.m,cv:'s2l',res:'',ty:T.y,tm:T.m,birth:null,P:null,edit:false};
+var BK='lvn_birth';
+function loadB(){try{var o=JSON.parse(localStorage.getItem(BK)||'null');if(o&&o.d)return o}catch(e){}return null}
+function saveB(o){try{localStorage.setItem(BK,JSON.stringify(o))}catch(e){}}
+function setP(){var b=S.birth;S.P=null;if(b&&b.d){var a=b.d.split('-').map(Number),h=b.t?parseInt(b.t,10):null;if(a.length===3&&a[0]>1900&&a[0]<2100)S.P=TaiLoc.pillars(a[0],a[1],a[2],isNaN(h)?null:h)}}
+S.birth=loadB();setP();if(location.hash==='#tl')S.tab='tl';
 function isT(y,m,d){return y===T.y&&m===T.m&&d===T.d}
 function head(y,m,t){var mid=info(y,m,15);return '<div class="top"><div><h1>'+t+'</h1><div class="sub">Tháng '+mid.lm+' âm · '+mid.canChiThang+' · '+mid.canChiNam+'</div></div><div class="arrows"><button class="ib" data-a="prev" aria-label="Tháng trước">'+svg('l',18)+'</button><button class="ib" data-a="next" aria-label="Tháng sau">'+svg('r',18)+'</button></div></div>'}
 function cal(){var y=S.y,m=S.m,f=(new Date(y,m-1,1).getDay()+6)%7,dim=new Date(y,m,0).getDate(),rows=Math.ceil((f+dim)/7),g='';
@@ -84,12 +96,27 @@ function chips(a,c){return '<div class="chips">'+a.map(function(x){return chip(x
 function card(t,body,tag){return '<div class="card"><div class="h"><b>'+t+'</b>'+(tag||'')+'</div>'+body+'</div>'}
 function kv(r){return '<div class="kv">'+r.map(function(x){return '<div><span>'+x[0]+'</span><span>'+x[1]+'</span></div>'}).join('')+'</div>'}
 function gh(a){return a.map(function(x){return x.replace(' ',' ').replace(/(\d+)-(\d+)$/,'$1h-$2h')})}
+var TLC={1:['#2E9E4F','Ngày tốt','tg'],0:['#B8A56A','Bình thường',''],'-1':['#C8352B','Ngày xấu','tr']};
+function birthForm(){var b=S.birth||{};return card('Ngày giờ sinh của bạn','<div style="display:grid;grid-template-columns:1.5fr 1fr;gap:8px"><div><label for="bd">Ngày sinh (dương lịch)</label><input id="bd" type="date" value="'+(b.d||'')+'"></div><div><label for="bt">Giờ sinh</label><input id="bt" type="time" value="'+(b.t||'')+'"></div></div><button class="btn" data-a="savebirth">Lưu</button><div class="note">Chỉ lưu trên máy này. Không có giờ sinh vẫn tính được điểm từng ngày.</div>')}
+function tlCard(s,n){if(!S.P)return card('Tài lộc của bạn','<div class="note">Nhập ngày giờ sinh để xem điểm tài lộc của ngày này.</div><button class="btn" data-a="settl">Nhập ngày giờ sinh</button>');
+var r=TaiLoc.score(S.P,s.y,s.m,s.d,n),c=TLC[r.lv];
+return card('Tài lộc của bạn','<div class="tl" style="border:0;padding:0;grid-template-columns:minmax(0,1fr) 36px"><div class="tk"><i style="width:'+Math.max(r.v,4)+'%;background:'+c[0]+'"></i></div><span>'+r.v+'</span></div>'+kv([['Hành tài','Hành '+r.hanhTai+' (theo nhật chủ '+S.P.nhatChu+')'],['Hướng','Tài thần: '+r.tai+' · Hỷ thần: '+r.hy],['Giờ cầu tài',r.gt.length?r.gt.join(', '):'Không có giờ hoàng đạo hợp hành tài']])+'<div class="note" style="font-weight:700">Vì sao</div><div class="txt">'+r.why.map(function(w){return '• '+w}).join('<br>')+'</div>',chip(c[1],c[2]))}
+function tlV(){var y=S.ty,m=S.tm,dim=new Date(y,m,0).getDate(),P=S.P,h='<div class="top"><div><h1>Tài lộc</h1><div class="sub">'+(P?'Mệnh '+P.nap+' · Nhật chủ '+P.nhatChu+' · Hành tài '+P.tai:'Điểm tài lộc từng ngày theo ngày giờ sinh')+'</div></div></div>';
+if(!P||S.edit){h+=birthForm()}else{
+var R=[],g=0,b=0,sum=0;for(var d=1;d<=dim;d++){var n=info(y,m,d),r=TaiLoc.score(P,y,m,d,n);R.push({d:d,n:n,r:r});sum+=r.v;if(r.lv>0)g++;if(r.lv<0)b++}
+var top=R.slice().sort(function(a,b){return b.r.v-a.r.v}).slice(0,5).sort(function(a,b){return a.d-b.d});
+h+='<div class="bar"><b>Tháng '+m+', '+y+'</b><div class="arrows"><button class="ib" data-a="tp" aria-label="Tháng trước">'+svg('l',18)+'</button><button class="ib" data-a="tn" aria-label="Tháng sau">'+svg('r',18)+'</button></div></div>'+
+'<div class="chips" style="padding:0 4px">'+chip(g+' ngày tốt','tg')+chip(b+' ngày xấu','tr')+chip('Trung bình '+Math.round(sum/dim))+'<button class="pill" data-a="editbirth" style="min-height:30px;padding:0 10px">Sửa ngày sinh</button></div>'+
+'<div class="tp">'+top.map(function(x){return '<button class="pill" data-a="open" data-y="'+y+'" data-m="'+m+'" data-d="'+x.d+'">⭐ '+x.d+'/'+m+' · '+x.r.v+'</button>'}).join('')+'</div>'+
+R.map(function(x){var w=dow(y,m,x.d),c=TLC[x.r.lv];return '<button class="tl'+(w===0?' cn':'')+(isT(y,m,x.d)?' td':'')+'" data-a="open" data-y="'+y+'" data-m="'+m+'" data-d="'+x.d+'" aria-label="'+lbl(y,m,x.d)+', tài lộc '+x.r.v+' điểm"><div class="dn"><b>'+x.d+'</b><small>'+WDL[w].replace('Thứ ','T').replace('Chủ Nhật','CN')+' · '+(x.n.ld===1?'1/'+x.n.lm:x.n.ld+' âm')+'</small></div><div class="tk"><i style="width:'+Math.max(x.r.v,4)+'%;background:'+c[0]+'"></i></div><span>'+x.r.v+'</span></button>'}).join('')+
+'<div class="note">Điểm tài lộc là công thức tự đặt (nhật chủ, hành tài, hợp/xung, Trực, sao, Hoàng đạo, ngày kỵ), chỉ để tham khảo, không có cơ sở khoa học để dự đoán tài chính.</div>'}
+return '<div class="page"><div class="scroll">'+h+'</div></div>'}
 function dayV(){var s=S.sel,n=info(s.y,s.m,s.d),ky=n.ky.length,td=isT(s.y,s.m,s.d),gio=td?'<br>Giờ hiện tại: '+Lunar.gioHienTai(n.jd,now.getHours()):'';
 var dg=n.danhGia,dc=n.diem>=2?'g':n.diem<0?'b':'';
 return '<div class="hd"><button class="ib" data-a="back" aria-label="Quay lại">'+svg('l',18)+'</button><div class="t">'+lbl(s.y,s.m,s.d)+'</div><button class="ib" data-a="pd" aria-label="Ngày trước">'+svg('l',16)+'</button><button class="ib" data-a="nd" aria-label="Ngày sau">'+svg('r',16)+'</button></div><div class="scroll">'+
 '<div class="hero"><b>'+n.ld+'</b><div><div class="t1">Tháng '+n.lm+(n.leap?' nhuận':'')+' âm, năm '+n.canChiNam+'</div>Ngày '+n.canChiNgay+' · Tháng '+n.canChiThang+gio+'</div></div>'+
 chips([(n.hoangDao?'Hoàng đạo: ':'Hắc đạo: ')+n.than,'Trực '+n.truc,'Tiết '+n.tiet+' · '+n.kinhDo+'°'],'')+
-card('Giờ hoàng đạo',chips(gh(n.gio),'g'))+card('Giờ hắc đạo',chips(gh(n.gioHac),'b'))+
+tlCard(s,n)+card('Giờ hoàng đạo',chips(gh(n.gio),'g'))+card('Giờ hắc đạo',chips(gh(n.gioHac),'b'))+
 card('Các ngày kỵ','<div style="display:flex;flex-direction:column;gap:6px">'+['Nguyệt kỵ','Nguyệt tận','Tam nương','Dương Công kỵ nhật'].map(function(k){var h=n.ky.indexOf(k)>=0;return '<div class="ok'+(h?' no':'')+'">'+(h?svg('x',16,'var(--bfg)'):svg('ck',16,'var(--pri)'))+'<span>'+k+': '+(h?'phạm':'không phạm')+'</span></div>'}).join('')+'</div>',chip(ky?'Phạm '+ky+' kỵ':'Không phạm kỵ',ky?'b':'g'))+
 card('Hướng xuất hành',kv([['Hỷ thần',n.hyThan+' (nên đi)'],['Tài thần',n.taiThan+' (nên đi)']]))+
 card('Ngũ hành',kv([['Ngày','Ngày '+n.canChiNgay+', hành '+n.hanhNgay+': '+n.quanHe+', '+n.quanHeCat],['Nạp âm',n.napAm.charAt(0).toUpperCase()+n.napAm.slice(1)],['Lục hợp',n.lucHop],['Tam hợp',n.tamHop.join(', ')+' ('+n.tamHopCuc+' cục)'],['Xung',n.xung],['Hại / Phá',n.hai+' / '+n.pha]]))+
@@ -108,8 +135,8 @@ return '<div class="page"><div class="scroll">'+h+'<div class="note">Chỉ lấy
 function convV(){var tdv=T.y+'-'+p2(T.m)+'-'+p2(T.d),il=info(T.y,T.m,T.d);
 var inp=S.cv==='s2l'?'<div><label for="sd">Chọn ngày dương lịch</label><input id="sd" type="date" value="'+tdv+'"></div>':'<div class="row3"><div><label for="ld">Ngày âm</label><input id="ld" type="number" inputmode="numeric" min="1" max="30" value="'+il.ld+'"></div><div><label for="lm">Tháng âm</label><input id="lm" type="number" inputmode="numeric" min="1" max="12" value="'+il.lm+'"></div><div><label for="ly">Năm âm</label><input id="ly" type="number" inputmode="numeric" value="'+il.ly+'"></div></div>';
 return '<div class="page"><div class="scroll"><div class="top"><h1>Đổi ngày</h1></div><div class="chips" style="padding:0 4px"><button class="pill'+(S.cv==='s2l'?' on':'')+'" data-a="cv" data-v="s2l">Dương sang âm</button><button class="pill'+(S.cv==='l2s'?' on':'')+'" data-a="cv" data-v="l2s">Âm sang dương</button></div>'+inp+'<button class="btn" data-a="doconv">Chuyển đổi</button><div id="res">'+S.res+'</div></div></div>'}
-function nav(){var t=[['cal','Lịch','cal'],['find','Xem ngày','s'],['conv','Đổi ngày','cv']];return '<div class="nav">'+t.map(function(x){return '<button class="'+(S.tab===x[0]?'on':'')+'" data-a="tab" data-v="'+x[0]+'">'+svg(x[2],22)+x[1]+'</button>'}).join('')+'</div>'}
-function render(){var h;if(S.view==='day')h=dayV();else{h=(S.tab==='cal'?cal():S.tab==='find'?findV():convV())+nav()}$('#app').innerHTML=h}
+function nav(){var t=[['cal','Lịch','cal'],['find','Xem ngày','s'],['tl','Tài lộc','tl'],['conv','Đổi ngày','cv']];return '<div class="nav">'+t.map(function(x){return '<button class="'+(S.tab===x[0]?'on':'')+'" data-a="tab" data-v="'+x[0]+'">'+svg(x[2],22)+x[1]+'</button>'}).join('')+'</div>'}
+function render(){var h;if(S.view==='day')h=dayV();else{h=(S.tab==='cal'?cal():S.tab==='find'?findV():S.tab==='tl'?tlV():convV())+nav()}$('#app').innerHTML=h}
 function resHtml(y,m,d,ly){var n=info(y,m,d);return card('Kết quả',kv([['Dương lịch',lbl(y,m,d)],['Âm lịch',n.ld+' tháng '+n.lm+(n.leap?' nhuận':'')+' năm '+n.ly],['Can Chi','Ngày '+n.canChiNgay+', tháng '+n.canChiThang+', năm '+n.canChiNam]]))}
 function shift(k){var d=new Date(S.sel.y,S.sel.m-1,S.sel.d+k);S.sel={y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate()};render();var s=$('.scroll');if(s)s.scrollTop=0}
 document.addEventListener('click',function(ev){var el=ev.target.closest('[data-a]');if(!el)return;var a=el.dataset.a,v=el.dataset.v;
@@ -117,6 +144,10 @@ if(a==='open'){S.sel={y:+el.dataset.y,m:+el.dataset.m,d:+el.dataset.d};S.view='d
 else if(a==='back'){S.view='main';render()}else if(a==='pd')shift(-1);else if(a==='nd')shift(1);
 else if(a==='prev'||a==='next'){S.m+=a==='next'?1:-1;if(S.m<1){S.m=12;S.y--}if(S.m>12){S.m=1;S.y++}render()}
 else if(a==='tab'){if(v==='cal'&&S.tab==='cal'){S.y=T.y;S.m=T.m}S.tab=v;render()}
+else if(a==='savebirth'){var bd=$('#bd').value,bt=$('#bt').value;if(bd){S.birth={d:bd,t:bt||''};saveB(S.birth);setP();S.edit=false;render()}}
+else if(a==='editbirth'){S.edit=true;render()}
+else if(a==='tp'||a==='tn'){S.tm+=a==='tn'?1:-1;if(S.tm<1){S.tm=12;S.ty--}if(S.tm>12){S.tm=1;S.ty++}render()}
+else if(a==='settl'){S.view='main';S.tab='tl';S.edit=true;render()}
 else if(a==='fk'){S.fk=v;render()}
 else if(a==='fp'||a==='fn'){S.fm+=a==='fn'?1:-1;if(S.fm<1){S.fm=12;S.fy--}if(S.fm>12){S.fm=1;S.fy++}render()}
 else if(a==='cv'){S.cv=v;S.res='';render()}
